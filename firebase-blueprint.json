@@ -23,6 +23,12 @@
           "minLength": 1,
           "maxLength": 150
         },
+        "features": {
+          "type": "string",
+          "description": "Distinctive features or description of the lost item (분실물 특징).",
+          "minLength": 0,
+          "maxLength": 300
+        },
         "status": {
           "type": "string",
           "description": "Current custody status.",

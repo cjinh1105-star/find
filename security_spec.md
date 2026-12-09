@@ -4,7 +4,7 @@
 1. **Identity Ownership**: Every document in `/lostItems/{itemId}` must belong to a verified authenticated user (`ownerId == request.auth.uid`) with `request.auth.token.email_verified == true`.
 2. **Initial Status Enforcement**: A newly created `LostItem` must always initialize with `status == "보관중"`.
 3. **Terminal State Locking**: Once `status` becomes `"반환 완료"`, no further updates to the document are allowed. Only `"보관중"` -> `"반환 완료"` transitions are permitted, modifying exclusively `['status', 'updatedAt']`.
-4. **Strict Schema & Bounds**: All fields must match exact types and length bounds (`itemName` 1..100, `category` 1..50, `foundLocation` 1..150, `ownerId` 1..128 matching `^[a-zA-Z0-9_\-]+$`), with zero extra/ghost fields (`hasOnly`).
+4. **Strict Schema & Bounds**: All fields must match exact types and length bounds (`itemName` 1..100, `category` 1..50, `foundLocation` 1..150, optional `features` 0..300, `ownerId` 1..128 matching `^[a-zA-Z0-9_\-]+$`), with zero extra/ghost fields (`hasOnly`).
 5. **Immutable Audit Fields & Server Time**: `ownerId` and `createdAt` cannot change after creation; `createdAt` (on create) and `updatedAt` (on create/update) must equal `request.time`.
 6. **Scoped List Queries**: List queries are permitted only when evaluated against `resource.data.ownerId == request.auth.uid`.
 

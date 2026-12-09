@@ -38,6 +38,7 @@ service cloud.firestore {
           'itemName',
           'category',
           'foundLocation',
+          'features',
           'status',
           'ownerId',
           'createdAt',
@@ -52,6 +53,7 @@ service cloud.firestore {
         && data.foundLocation is string
         && data.foundLocation.size() >= 1
         && data.foundLocation.size() <= 150
+        && (!('features' in data) || (data.features is string && data.features.size() <= 300))
         && data.status is string
         && (data.status == '보관중' || data.status == '반환 완료')
         && data.ownerId is string

@@ -75,7 +75,8 @@
 
       button,
       input,
-      select {
+      select,
+      textarea {
         font-family: inherit;
       }
 
@@ -350,6 +351,18 @@
         transition: border-color 150ms ease, box-shadow 150ms ease;
       }
 
+      .field-textarea {
+        min-height: 78px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      .field-hint {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+
       .field-input[type='date'],
       .field-input[type='number'] {
         font-variant-numeric: tabular-nums;
@@ -582,6 +595,14 @@
       .col-meta {
         color: var(--text-secondary);
         font-size: 13px;
+      }
+
+      .col-features {
+        color: var(--text-secondary);
+        font-size: 13px;
+        max-width: 260px;
+        white-space: pre-wrap;
+        word-break: break-word;
       }
 
       .col-mono {
@@ -820,6 +841,20 @@
               />
             </div>
 
+            <div class="field-group">
+              <label for="itemFeatures" class="field-label">
+                분실물 특징 <span class="field-hint">(선택)</span>
+              </label>
+              <textarea
+                id="itemFeatures"
+                name="itemFeatures"
+                class="field-input field-textarea"
+                maxlength="300"
+                rows="2"
+                placeholder="예: 색상, 브랜드, 스티커, 스크래치 등 식별 특징"
+              ></textarea>
+            </div>
+
             <div id="registerFeedback" class="inline-feedback" role="status" aria-live="polite"></div>
 
             <div class="form-actions">
@@ -941,7 +976,7 @@
               id="searchInput"
               type="search"
               class="search-input"
-              placeholder="물품명, 분류, 발견 장소 검색"
+              placeholder="물품명, 분류, 발견 장소, 특징 검색"
               aria-label="분실물 목록 검색"
             />
           </div>
@@ -985,6 +1020,7 @@
                 <th scope="col">물품명</th>
                 <th scope="col">분류</th>
                 <th scope="col">발견 장소</th>
+                <th scope="col">특징</th>
                 <th scope="col">등록일</th>
                 <th scope="col">상태</th>
                 <th scope="col" class="text-right">관리</th>
@@ -1116,6 +1152,7 @@
       const itemNameInput = document.getElementById('itemName');
       const categoryInput = document.getElementById('category');
       const foundLocationInput = document.getElementById('foundLocation');
+      const itemFeaturesInput = document.getElementById('itemFeatures');
       const registerSubmitBtn = document.getElementById('registerSubmitBtn');
       const registerFeedback = document.getElementById('registerFeedback');
 
@@ -1261,7 +1298,8 @@
           return (
             item.itemName.toLowerCase().includes(q) ||
             item.category.toLowerCase().includes(q) ||
-            item.foundLocation.toLowerCase().includes(q)
+            item.foundLocation.toLowerCase().includes(q) ||
+            (item.features && item.features.toLowerCase().includes(q))
           );
         });
 
@@ -1295,6 +1333,10 @@
           const tdLocation = document.createElement('td');
           tdLocation.className = 'col-meta';
           tdLocation.textContent = item.foundLocation;
+
+          const tdFeatures = document.createElement('td');
+          tdFeatures.className = 'col-features';
+          tdFeatures.textContent = item.features && item.features.trim() ? item.features : '-';
 
           const tdDate = document.createElement('td');
           tdDate.className = 'col-mono';
@@ -1333,7 +1375,7 @@
 
           tdActions.appendChild(actionsWrap);
 
-          tr.append(tdName, tdCategory, tdLocation, tdDate, tdStatus, tdActions);
+          tr.append(tdName, tdCategory, tdLocation, tdFeatures, tdDate, tdStatus, tdActions);
           fragment.appendChild(tr);
         }
 
@@ -1418,6 +1460,7 @@
         const itemName = itemNameInput.value.trim().slice(0, 100);
         const category = categoryInput.value.trim().slice(0, 50);
         const foundLocation = foundLocationInput.value.trim().slice(0, 150);
+        const features = itemFeaturesInput.value.trim().slice(0, 300);
 
         if (!itemName || !category || !foundLocation) {
           showFeedback(registerFeedback, 'error', '물품명, 분류, 발견 장소를 모두 입력해 주세요.');
@@ -1433,6 +1476,7 @@
             itemName,
             category,
             foundLocation,
+            features,
             status: '보관중',
             ownerId: currentUser.uid,
             createdAt: serverTimestamp(),
